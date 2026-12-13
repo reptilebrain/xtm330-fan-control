@@ -4,6 +4,8 @@ Target the WatchGuard XTM 330 (NC5AE7) on OpenWrt 25.12.5.
 This is a standalone APK build for a running router. A firmware image
 build and an attended firmware upgrade are separate workflows.
 
+[Component compatibility and lifecycle tests](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md) · [Signing review and proposed HardHQ feed](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md#signing-review)
+
 ## Verification status
 
 On 13 December 2026, one NC5AE7 running OpenWrt 25.12.5 (APK 3.0.5)
@@ -16,29 +18,28 @@ files. All 26 installed package files matched their hashes.
 
 Both active tables, PWM1 mappings and the saved curve matched the backup.
 Fan 1 briefly reached 11,250 RPM. PWM returned to 84 and the fan settled
-around 1,812 RPM with no alarm. The package revision is separate from the
-0.5.1 live-update behavior documented in the controller guide.
+around 1,812 RPM with no alarm. The migration used [0.1.0-r1](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1). It already included the [0.5.1 live-update behavior](controller.md#live-updates-in-051). Package 0.5.1-r1 aligns the version with that behavior. The controller files and hooks are unchanged. The package upgrade was tested only in an isolated SDK database.
 
 All three services were enabled. The router was not rebooted. Removal
 was simulated on the router. A clean installation, in-place APK upgrade,
 actual removal, reinstall, signed feed and firmware upgrade have not been
-verified on hardware. The installation and removal examples below are for supervised testing only. Use the [manual installation guide](installation.md) for a fresh setup.
+verified on hardware. The installation and removal examples below are for supervised testing only. As an alternative, use the [manual installation guide](installation.md) for a fresh setup.
 
 Read the [cooling safety checks](installation.md#safety-warning) before any installation or removal.
 
 ## Download and verify
 
-**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk) · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
+**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.5.1-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.1-r1)
 
 Save both files from this release in the same directory. On a Linux workstation, run the following command and check for `OK` before transferring either file.
 
 ```sh
-sha256sum -c xtm330-fan-control-0.1.0-r1.apk.sha256
+sha256sum -c xtm330-fan-control-0.5.1-r1.apk.sha256
 ```
 
 Stop if verification fails. The release is unsigned. A matching checksum detects corruption but cannot authenticate the publisher. Review the source independently. Other builds of the same version can differ, so always use the matching checksum.
 
-The [hardware test](#verification-status) covered migration on one device. For an existing manual installation, [review the migration precautions](#existing-manual-installations) before making changes. For a fresh setup, use the manual guide linked above. Keep the APK and checksum off the router for recovery.
+The [hardware test](#verification-status) covered migration on one device with LuCI 0.8.0-r2, LCD 0.8.0-r1 and fan 0.1.0-r1. For an existing manual installation, [review the migration precautions](#existing-manual-installations) before making changes. For a supervised package trial, follow the [clean-device procedure](#clean-device-trial-unverified). The manual guide above remains an alternative for a fresh setup. Keep the APK and checksum off the router for recovery.
 
 ## Build and verify
 
@@ -48,7 +49,7 @@ findutils, Python 3, tar and zstd. Run from the repository root on a revision co
 ```sh
 ./packaging/build.sh
 cd dist
-sha256sum -c xtm330-fan-control-0.1.0-r1.apk.sha256
+sha256sum -c xtm330-fan-control-0.5.1-r1.apk.sha256
 ```
 
 The script verifies the pinned OpenWrt SDK archive before extraction,
@@ -75,16 +76,15 @@ Never install an APK over a manual installation. Review the [migration precautio
 If the package manager reports a non-repository package, keep a copy
 off-device and use `--force-non-repository` only for the verified local APK.
 
-Transfer the APK and checksum to /tmp on the router over SSH. Check
-the device model, then run these commands on the router for a locally
-built, verified unsigned package. Omit `--allow-untrusted` for trusted
+Transfer the APK and matching checksum to `/tmp` over SSH. Before installing, simulate the transaction by adding `--simulate` after `apk add` in the command below. Stop on errors or unexpected changes. Check
+the device model and confirm a recovery plan, then run these commands on the router for an independently verified unsigned release or local build. Omit `--allow-untrusted` for trusted
 signed builds.
 
 ```sh
 cd /tmp
 test "$(cat /tmp/sysinfo/model)" = 'WatchGuard XTM 330 (NC5AE7)' &&
-    sha256sum -c xtm330-fan-control-0.1.0-r1.apk.sha256 &&
-    apk add --allow-untrusted ./xtm330-fan-control-0.1.0-r1.apk
+    sha256sum -c xtm330-fan-control-0.5.1-r1.apk.sha256 &&
+    apk add --allow-untrusted ./xtm330-fan-control-0.5.1-r1.apk
 /etc/init.d/xtm330_fan status
 ```
 

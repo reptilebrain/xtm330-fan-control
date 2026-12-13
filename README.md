@@ -1,6 +1,7 @@
 # xtm330-fan-control
 
-[![Controller W83793](https://img.shields.io/badge/controller-W83793-c8102e)](docs/HARDWARE.md)
+[![CI](https://github.com/reptilebrain/xtm330-fan-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/reptilebrain/xtm330-fan-control/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/reptilebrain/xtm330-fan-control)](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)
 ![Tested on OpenWrt 25.12.5](https://img.shields.io/badge/OpenWrt-25.12.5-0072bc?logo=openwrt&logoColor=white)
 [![MIT License](https://img.shields.io/badge/license-MIT-238636)](LICENSE)
 
@@ -31,11 +32,11 @@ The spare FAN2 header remains unverified.
 
 ## Quick installation
 
-**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk) · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
+**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.5.1-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.1-r1)
 
-Unsigned package for supervised testing on OpenWrt 25.12.5. Do not install over manual files. [Review cooling safety first](docs/installation.md#safety-warning). [Verify the download and review migration steps](docs/packaging.md#download-and-verify).
+Unsigned APK. The new fan revision passed host tests only. Fresh APK installation and upgrades remain unverified on hardware. Do not install over manual files. [Review cooling safety first](docs/installation.md#safety-warning). [Verify the download and review migration steps](docs/packaging.md#download-and-verify).
 
-### Manual installation
+### Manual alternative
 
 1. Read the [safety checks](docs/installation.md#safety-warning) and confirm the sensor paths and recovery plan.
 2. Follow the [manual installation steps](docs/installation.md#install) to copy `xtm330_fan` to `/etc/init.d/`, enable it and start it under supervision.
@@ -45,11 +46,14 @@ Unsigned package for supervised testing on OpenWrt 25.12.5. Do not install over 
 
 | Guide | What it covers |
 | --- | --- |
+| [OpenWrt packages](docs/packaging.md) | Verify, install, migrate or remove an APK |
+| [Compatibility and distribution](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md) | Tested versions, lifecycle checks and proposed signed feed |
 | [Installation and recovery](docs/installation.md) | Check hardware, install, monitor and restore manual control |
 | [Controller guide](docs/controller.md) | Understand the curve, validation, live updates and LuCI integration |
 | [Hardware and calibration](docs/HARDWARE.md) | Board inventory, evidence, stall points, load tests and sources |
 | [Fan curve test report](docs/test-report.md) | Save and restore measurements and sampling limits |
 | [FAN2 investigation](docs/FAN2-2026-12-13.md) | PWM2 and PWM3 listening trials and unresolved wiring |
+| [Contributing](CONTRIBUTING.md) | Run local checks and publish releases |
 
 ## Related projects
 
