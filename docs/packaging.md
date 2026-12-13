@@ -28,7 +28,7 @@ Read the [cooling safety checks](installation.md#safety-warning) before any inst
 
 ## Download and verify
 
-**[Download OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk)** · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
+**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk) · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
 
 Save both files from this release in the same directory. On a Linux workstation, run the following command and check for `OK` before transferring either file.
 
