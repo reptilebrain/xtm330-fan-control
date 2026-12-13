@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+[ "${IPKG_NO_SCRIPT:-}" != 1 ] && [ -z "${IPKG_INSTROOT:-}" ] || exit 0
+[ "$(cat /tmp/sysinfo/model)" = 'WatchGuard XTM 330 (NC5AE7)' ] || exit 1
+command -v flock >/dev/null || exit 1
+rm -f /tmp/luci-indexcache.*
+service=/etc/init.d/xtm330_fan
+if "$service" enabled; then "$service" start; fi

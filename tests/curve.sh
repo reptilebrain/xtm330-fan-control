@@ -19,6 +19,13 @@ for sensor in 5 6; do
 		touch "$d/temp${sensor}_auto_point${i}_temp" "$d/temp${sensor}_auto_point${i}_pwm"
 	done
 done
+echo "Other model" > "$d/model"
+if start || stop; then exit 1; fi
+[ "$(cat "$d/pwm1")" = 84 ]
+echo "WatchGuard XTM 330 (NC5AE7)" > "$d/model"
+start
+stop
+[ "$(cat "$d/pwm1")" = 252 ]
 start
 matches_curve "$DEFAULT_CURVE"
 new=31:84,40:84,46:84,50:88,54:92,57:100,60:252

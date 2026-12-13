@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+[ "${IPKG_NO_SCRIPT:-}" != 1 ] && [ -z "${IPKG_INSTROOT:-}" ] || exit 0
+service=/etc/init.d/xtm330_fan
+[ "$(cat /tmp/sysinfo/model)" = "WatchGuard XTM 330 (NC5AE7)" ] || exit 0
+"$service" stop
+"$service" disable

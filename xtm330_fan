@@ -196,6 +196,7 @@ configure_sensor() {
 }
 
 start() (
+	[ "$(cat /tmp/sysinfo/model)" = "WatchGuard XTM 330 (NC5AE7)" ] || return 1
 	exec 9>/var/run/xtm330_fan.lock
 	flock -n 9 || exit 1
 	waited=0
@@ -258,6 +259,7 @@ program_curve() {
 }
 
 stop() (
+	[ "$(cat /tmp/sysinfo/model)" = "WatchGuard XTM 330 (NC5AE7)" ] || return 1
 	exec 9>/var/run/xtm330_fan.lock
 	flock -n 9 || exit 1
 	stop_locked
