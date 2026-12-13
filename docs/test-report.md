@@ -42,3 +42,32 @@ revision, OpenWrt version, relevant sysfs paths, idle/load temperatures, PWM
 values, and observed RPM.
 
 [Back to the documentation index](../README.md#documentation)
+
+## Startup and upgrade on 2026-12-13
+
+One WatchGuard XTM 330 (NC5AE7) ran OpenWrt 25.12.5 with LuCI 0.8.0-r2,
+LCD 0.8.0-r1 and the saved reference curve. The previous fan APK
+(0.1.0-r1) requested 252 on startup. At 25.6 seconds of uptime the
+controller reported PWM 248 and 11,157 RPM. The first observed PWM 84
+was at 156.2 seconds, followed by 1,819 RPM at 176.3 seconds.
+
+After an off-device backup and transaction simulation, the operator
+upgraded directly from 0.1.0-r1 to a locally built 0.5.2-r1 candidate.
+At 44 °C the post-upgrade hook selected 84. All 17 samples taken about
+one second apart around the upgrade showed PWM 84, 1,824–1,829 RPM and
+no alarm. The monitoring interval cannot exclude shorter transients.
+
+After one reboot the service logged a startup target of 84. The first
+history sample showed 11,157 RPM and the next, five seconds later, showed
+3,075 RPM. The first SSH reading at 23.95 seconds of uptime showed
+43 °C on both sensors, PWM 84, 3,075 RPM and no alarm. At 90 seconds
+the fan still ran at about 2,890 RPM. The [calibration](HARDWARE.md#fan-calibration)
+also recorded different speeds at the same PWM depending on prior speed.
+This run demonstrates earlier PWM reduction, not a one-second spin-down
+or a guaranteed final RPM. Ramp timing remained 3,200 ms down and 100 ms up.
+
+Both active tables, channel mappings, boot links and 17 configuration
+file hashes survived the upgrade and reboot. LuCI detected both services
+and seven ports, history resumed and the LCD API reported online.
+Hot starts, invalid readings and fan faults were simulated only. This
+trial did not test a clean installation, removal or a power cycle.
