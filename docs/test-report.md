@@ -90,4 +90,23 @@ cannot exclude shorter transients. No load or stall tests were performed.
 There was no reboot during this upgrade. Clean installation, removal
 and reinstallation of the signed package remain unverified on hardware.
 
+## Signed package reboot on 2026-12-13
+
+A separate normal reboot on the same XTM 330 (NC5AE7, OpenWrt 25.12.5)
+confirmed automatic startup with LuCI 0.8.0-r3, LCD 0.8.0-r2 and fan
+control 0.5.2-r2 installed together. The boot ID changed and SSH
+returned after 42 seconds. No manual service restart was needed.
+
+The package inventory and startup links were unchanged. All 17
+configuration files, 26 package files and both APK public keys matched
+their pre-reboot SHA-256 hashes.
+
+The startup log confirmed SmartFanII configuration with a PWM1 target
+of 84. At 25.37 seconds of uptime the first reading was PWM 84 and
+2,928 RPM. In 12 subsequent samples both sensors read 43 °C, PWM stayed
+at 84, fan speed ranged from 2,903 to 2,928 RPM and the alarm stayed
+clear. Both active curves and PWM1 mappings matched the pre-reboot
+values. At 76.73 seconds the fan ran at 2,941 RPM. These observations
+cannot establish the exact transition time or exclude earlier transients.
+
 [Back to the documentation index](../README.md#documentation)
