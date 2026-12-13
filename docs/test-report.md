@@ -41,8 +41,6 @@ Reports from other XTM 330 owners are welcome. Please include the hardware
 revision, OpenWrt version, relevant sysfs paths, idle/load temperatures, PWM
 values, and observed RPM.
 
-[Back to the documentation index](../README.md#documentation)
-
 ## Startup and upgrade on 2026-12-13
 
 One WatchGuard XTM 330 (NC5AE7) ran OpenWrt 25.12.5 with LuCI 0.8.0-r2,
@@ -71,3 +69,25 @@ file hashes survived the upgrade and reboot. LuCI detected both services
 and seven ports, history resumed and the LCD API reported online.
 Hot starts, invalid readings and fan faults were simulated only. This
 trial did not test a clean installation, removal or a power cycle.
+
+## Signed APK upgrade on 2026-12-13
+
+One WatchGuard XTM 330 (NC5AE7) running OpenWrt 25.12.5 and APK 3.0.5
+upgraded `xtm330-fan-control` from **0.5.2-r1** to **0.5.2-r2** in a
+[combined three-package transaction](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md#signed-upgrade).
+The router rejected all three signatures before the verified HardHQ
+public key was added to `/etc/apk/keys/`. Its default trust store then
+accepted all three. The operator simulated the offline upgrade first.
+No trust bypass or force options were used.
+
+The upgrade hook selected PWM 84 and configured SmartFanII. In 17
+samples roughly one second apart, both sensors read 44 °C, fan speed
+ranged from 2,928 to 2,954 RPM, PWM stayed at 84 and the alarm stayed
+clear. Both sensors remained mapped to PWM1 in every sample. The two
+active seven-point tables and saved curve matched the backup. Sampling
+cannot exclude shorter transients. No load or stall tests were performed.
+
+There was no reboot during this upgrade. Clean installation, removal
+and reinstallation of the signed package remain unverified on hardware.
+
+[Back to the documentation index](../README.md#documentation)
