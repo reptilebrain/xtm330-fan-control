@@ -143,4 +143,43 @@ targets and hashes of 17 configuration files, 26 package files and both
 APK public keys matched the backup. This test did not cover standalone
 operation, an authenticated browser session or physical panel checks.
 
+## Published APKs on 2026-12-13
+
+One WatchGuard XTM 330 (NC5AE7) on OpenWrt 25.12.5 ran LuCI 0.8.0-r4,
+LCD 0.8.0-r3 and fan control 0.5.2-r2 individually on an existing system.
+The operator simulated each transaction and installed the downloaded
+GitHub Release APKs offline using the default trust store. No force
+options or signature bypass were used. Only offline index warnings
+appeared. Each single-package state retained 172 packages and all 17
+configuration files. Only the two companions were absent.
+
+With only fan control installed, SmartFanII retained both active curves,
+sensor mappings and automatic modes. The service check showed PWM 84
+and 2,922 RPM. The controller had been configured before the other two
+packages were removed.
+
+During the LCD-only and LuCI-only tests the stop hook selected manual
+PWM 252. Across 46 samples about one second apart during the full sequence,
+temperatures ranged from 42 to 44 °C, speed peaked at 11,250 RPM and no
+alarm was observed. Reinstallation restored both mappings and curves,
+PWM 84 and a follow-up reading of 2,941 RPM. Do not rely on manual
+cooling surviving a reboot without the controller.
+
+### Reboot with all three published packages
+
+The installed APK identifiers and registered hook IDs matched the
+release downloads. The boot ID changed and SSH returned after 42 seconds.
+No manual service restart was needed. All 174 packages, APK world entries,
+startup link targets and hashes of 26 package files, 17 configuration
+files and both public keys matched the pre-reboot backup.
+
+SmartFanII logged a startup target of 84. The first reading at 25.35 s
+uptime showed PWM 84 and 2,903 RPM. In 15 samples from 25.66 to 39.90 s
+both sensors read 42 °C, PWM stayed at 84, speed ranged from 2,896 to
+2,915 RPM and the alarm stayed clear. The active curves, modes and
+mappings matched. Earlier transients were outside the observation window.
+
+These checks did not cover a clean image, boot with only one component,
+an authenticated browser session or physical panel interaction.
+
 [Back to the documentation index](../README.md#documentation)

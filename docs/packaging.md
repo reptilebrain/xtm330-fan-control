@@ -8,6 +8,12 @@ build and an attended firmware upgrade are separate workflows.
 
 ## Verification status
 
+On one XTM 330, [hardware checks](test-report.md#published-apks-on-2026-12-13) covered
+0.5.2-r2 running without the other two packages and a separate reboot
+with all three GitHub Release APKs installed. All 17 configuration files
+matched the backup after reboot. Clean installation and boot with only
+one package remain untested.
+
 The [signed upgrade from 0.5.2-r1 to 0.5.2-r2](test-report.md#signed-apk-upgrade-on-2026-12-13)
 passed on one NC5AE7 with the verified HardHQ public key installed
 in the default APK trust store. The temporary key directory procedure
