@@ -69,6 +69,25 @@ configuration write fails, the script makes a best-effort attempt to disconnect
 both sensors from PWM1 and set the fan to the safe manual value 252. That
 fallback does not depend on the SmartFan curve attributes being available.
 
+## Live updates in 0.5.1
+
+The previous live path forced PWM 252 on every edit. In one observed
+restore, PWM returned to 84 after 133 seconds and the fan settled near
+1,800 RPM after roughly 145 seconds.
+
+Live updates now disconnect only the cooler channel first (Temp 5 on a
+tie). The other sensor remains mapped to PWM1. The script checks the new
+table and mode while disconnected, reconnects the sensor and verifies its
+mapping before changing the other channel. During each update the fan
+temporarily follows a single sensor. Identical curves skip hardware writes.
+The normal live path never writes pwm1 directly. The controller may still
+increase speed if requested by a curve or during a mode transition.
+
+Boot, explicit service start, stop and recovery still use the high manual
+setting. Failed live updates attempt to restore the previous curve via the
+full programming path. Tests on temporary files cover both sensor orders
+and a failed reconnection. These tests cannot measure physical fan speed.
+
 ## LuCI 0.5 integration
 
 The script requires flock. On the tested OpenWrt 25.12.5 unit it is

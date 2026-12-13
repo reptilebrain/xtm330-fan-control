@@ -29,12 +29,51 @@ done
 echo 1 > "$d/fan1_alarm"
 if apply_curve "$new" "$DEFAULT_CURVE"; then exit 1; fi
 echo 0 > "$d/fan1_alarm"
+# Observe every simulated write, including transient states between calls.
+echo 84 > "$d/pwm1"
+write_value() {
+	printf '%s %s\n' "${2##*/}" "$1" >> "$d/writes"
+	printf '%s\n' "$1" > "$2"
+	if [ "$(cat "$d/temp5_auto_channels_pwm")$(cat "$d/temp6_auto_channels_pwm")" = 00 ]; then
+		touch "$d/both_off"
+	fi
+}
+for hot in 5 6; do
+	echo 44000 > "$d/temp5_input"
+	echo 44000 > "$d/temp6_input"
+	echo 46000 > "$d/temp${hot}_input"
+	: > "$d/writes"
+	apply_curve "$new" "$DEFAULT_CURVE"
+	matches_curve "$new"
+	[ "$(head -1 "$d/writes")" = "temp$((11-hot))_auto_channels_pwm 0" ]
+	apply_curve "$DEFAULT_CURVE" "$new"
+	matches_curve "$DEFAULT_CURVE"
+	[ ! -e "$d/both_off" ]
+	[ "$(cat "$d/pwm1")" = 84 ]
+	if grep -q '^pwm1 ' "$d/writes"; then exit 1; fi
+done
+: > "$d/writes"
+apply_curve "$DEFAULT_CURVE" "$DEFAULT_CURVE"
+[ ! -s "$d/writes" ]
 apply_curve "$new" "$DEFAULT_CURVE"
 matches_curve "$new"
 [ "$(cat "$CURVE_FILE")" = "$new" ]
 if apply_curve "$DEFAULT_CURVE" "$DEFAULT_CURVE"; then exit 1; fi
 start
 matches_curve "$new"
+# A failed first reconnection must prevent the second live update.
+write_value() {
+	if [ "$2" = "$d/temp5_auto_channels_pwm" ] && [ "$1" = 1 ] && [ ! -e "$d/fault" ]; then
+		touch "$d/fault"
+		return 0
+	fi
+	printf '%s\n' "$1" > "$2"
+}
+if apply_curve "$DEFAULT_CURVE" "$new"; then exit 1; fi
+[ -f "$d/fault" ]
+matches_curve "$new"
+[ "$(cat "$d/pwm1")" = 252 ]
+[ "$(cat "$CURVE_FILE")" = "$new" ]
 # Inject a persistence failure after programming.
 mv() { return 1; }
 if apply_curve "$DEFAULT_CURVE" "$new"; then exit 1; fi
