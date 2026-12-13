@@ -183,6 +183,13 @@ There is currently no verified second software control channel, so independent
 fan control must not be assumed. The PSU must not be opened merely to establish
 this; hazardous voltages can remain stored after disconnection.
 
+### FAN2 follow-up, 2026-12-13
+
+On OpenWrt 25.12.5, increasing PWM2 and PWM3 separately from 192 to 252
+for ten seconds produced no audible change. FAN1 stayed between 1849 and
+1851 RPM. Both outputs were restored to 192. The spare header was empty,
+so its wiring remains unknown. See the [FAN2 measurements](FAN2-2026-12-13.md).
+
 ## Fan calibration
 
 The test temporarily disconnected both temperature channels from PWM1, applied

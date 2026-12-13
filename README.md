@@ -1,151 +1,57 @@
-# WatchGuard XTM 330 fan control for OpenWrt
+# xtm330-fan-control
 
-This repository contains one small OpenWrt init script that configures quieter,
-temperature-controlled fan operation on a WatchGuard XTM 330. It programs the
-on-board Winbond W83793 hardware-monitoring chip, so fan control continues in
-hardware after startup and needs no background process.
+[![Controller W83793](https://img.shields.io/badge/controller-W83793-c8102e)](docs/HARDWARE.md)
+![Tested on OpenWrt 25.12.5](https://img.shields.io/badge/OpenWrt-25.12.5-0072bc?logo=openwrt&logoColor=white)
+[![MIT License](https://img.shields.io/badge/license-MIT-238636)](LICENSE)
 
-This has been tested on **one physical XTM 330 only**. It is not a claim of
-compatibility with every XTM 330 revision or any other appliance.
+Configure automatic cooling for **Fan 1 on the WatchGuard XTM 330**.
+An OpenWrt init script programs the Winbond W83793 at startup. The chip then
+regulates fan speed without a background process or LuCI.
 
-See [HARDWARE.md](HARDWARE.md) for the verified board inventory, fan
-calibration data, thermal test results, evidence levels, and remaining hardware
-unknowns.
+![Seven-point fan curve in LuCI with the 54 °C point selected](docs/images/curve.png)
 
-## Tested environment
+*The optional LuCI editor shows the reference curve with sample readings.*
 
-- WatchGuard XTM 330
-- OpenWrt 25.12.0 and 25.12.5
-- Winbond W83793 at `/sys/bus/i2c/devices/0-002d`
-- fan tachometer: `fan1_input`
-- fan control: `pwm1`
-- usable temperature sensors: `temp5_input` and `temp6_input`
+## Key features
 
-On the tested unit, `temp1_input` through `temp4_input` report `-128000` and
-must not be used. The original fan speed was about 10,975 RPM. A supervised
-calibration found that the fan stopped at PWM 72, 76, and 80. PWM 84 was the
-lowest tested value that kept it running, at about 1,700 RPM. Idle temperature
-stabilized around 40–45 °C. These are observations from one unit, not safety
-limits or guaranteed results.
+- Use the higher cooling request from two temperature sensors.
+- Load a saved seven-point SmartFanII curve or the built-in reference curve.
+- Check temperatures, measured RPM, PWM and sensor mappings from the command line.
 
-## How it works
+## Supported hardware and requirements
 
-The W83793 supports SmartFanII, a hardware fan curve with seven temperature/PWM
-points per temperature channel. The script sets `temp5_pwm_enable` and
-`temp6_pwm_enable` to `2` (SmartFanII on the tested driver), then maps both
-sensors to PWM1 with `temp5_auto_channels_pwm=1` and
-`temp6_auto_channels_pwm=1`. When both sensors request a speed, the chip uses
-the more critical request.
+Tested on **one XTM 330 (NC5AE7)** with OpenWrt 25.12.0 and 25.12.5.
+Requires the W83793 driver, `flock`, working Temp 5 and Temp 6 sensors and a Fan 1 tachometer.
+The spare FAN2 header remains unverified.
 
-W83793 PWM values are effectively quantized in steps of 4. The same tested
-curve is installed for both temp5 and temp6:
+> **Cooling warning**
+>
+> The test fan stalled at PWM 72, 76 and 80. PWM 84 was the lowest running value on that unit.
+> Verify RPM and temperatures under real CPU and network load before leaving the appliance unattended.
 
-| Temperature | PWM |
-| ---: | ---: |
-| 30 °C | 84 |
-| 40 °C | 84 |
-| 46 °C | 84 |
-| 50 °C | 84 |
-| 54 °C | 88 |
-| 57 °C | 96 |
-| 60 °C | 252 |
+## Quick installation
 
-The response is strongly non-linear on the tested fan: PWM 88 produced roughly
-2,000–3,300 RPM depending on its previous speed, PWM 92 about 5,000–5,450 RPM,
-and PWM 96 about 9,060 RPM. Do not reduce the minimum below 84 without
-calibrating the specific fan and verifying that it cannot stall.
+1. Read the [safety checks](docs/installation.md#safety-warning) and confirm the sensor paths and recovery plan.
+2. Follow the [manual installation steps](docs/installation.md#install) to copy `xtm330_fan` to `/etc/init.d/`, enable it and start it under supervision.
+3. Run `/etc/init.d/xtm330_fan status` on the router and [monitor cooling](docs/installation.md#monitor) as the fan settles.
 
-At startup, the script waits up to 30 seconds for the W83793 sysfs interface.
-It verifies every required file, temporarily disconnects temp5 and temp6 from
-PWM1, sets PWM1 to the known-good value 84, and installs both curves. It then
-switches each disconnected sensor through Thermal Cruise mode (`3`) and back to
-SmartFanII so the W83793 re-evaluates the curve before reconnecting both
-sensors. Running it again writes the same configuration and is safe. It does
-not alter unrelated W83793 settings. If full configuration validation or a
-configuration write fails, the script makes a best-effort attempt to disconnect
-both sensors from PWM1 and set the fan to the safe manual value 252. That
-fallback does not depend on the SmartFan curve attributes being available.
+[OpenWrt APK build and migration notes](docs/packaging.md) cover the separate packaging work and its test limits.
 
-## Install
+## Documentation
 
-Copy the script to the router and enable it:
+| Guide | What it covers |
+| --- | --- |
+| [Installation and recovery](docs/installation.md) | Check hardware, install, monitor and restore manual control |
+| [Controller guide](docs/controller.md) | Understand the curve, validation, live updates and LuCI integration |
+| [Hardware and calibration](docs/HARDWARE.md) | Board inventory, evidence, stall points, load tests and sources |
+| [Fan curve test report](docs/test-report.md) | Save and restore measurements and sampling limits |
+| [FAN2 investigation](docs/FAN2-2026-12-13.md) | PWM2 and PWM3 listening trials and unresolved wiring |
 
-```sh
-scp xtm330_fan root@192.168.1.1:/etc/init.d/xtm330_fan
-ssh root@192.168.1.1
-chmod +x /etc/init.d/xtm330_fan
-/etc/init.d/xtm330_fan enable
-/etc/init.d/xtm330_fan start
-```
+## Related projects
 
-To prevent it from running on future boots:
-
-```sh
-/etc/init.d/xtm330_fan disable
-```
-
-Disabling the service does not undo settings already programmed into the chip.
-Use the restore steps below or reboot after disabling it.
-
-## Monitor
-
-Show the current temperatures, PWM, fan speed, modes, and channel mappings:
-
-```sh
-/etc/init.d/xtm330_fan status
-```
-
-Unavailable sysfs values are reported individually so the remaining values can
-still be inspected.
-
-Watch PWM, fan speed, and both valid temperature inputs:
-
-```sh
-D=/sys/bus/i2c/devices/0-002d
-
-while true; do
-    echo "PWM: $(cat $D/pwm1)  RPM: $(cat $D/fan1_input)  T5: $(cat $D/temp5_input)  T6: $(cat $D/temp6_input)"
-    sleep 5
-done
-```
-
-Temperatures are reported in millidegrees Celsius, so `41000` means 41 °C.
-You can also inspect the active mappings and modes:
-
-```sh
-D=/sys/bus/i2c/devices/0-002d
-cat $D/temp5_auto_channels_pwm $D/temp6_auto_channels_pwm
-cat $D/temp5_pwm_enable $D/temp6_pwm_enable
-```
-
-## Restore manual or boot-default behaviour
-
-Stop the service to disconnect both temperature channels from PWM1 and set a
-high manual value (252):
-
-```sh
-/etc/init.d/xtm330_fan stop
-```
-
-For the device's normal boot-time behaviour, disable the service and reboot:
-
-```sh
-/etc/init.d/xtm330_fan disable
-reboot
-```
-
-## Safety warning
-
-**Do not leave the appliance unattended for 24/7 use until you have verified
-temperatures and fan operation under real CPU and network load.** Cooling needs
-depend on ambient temperature, workload, dust, fan condition, and hardware
-revision. Keep a way to recover the router if the fan does not respond as
-expected.
-
-Reports from other XTM 330 owners are welcome. Please include the hardware
-revision, OpenWrt version, relevant sysfs paths, idle/load temperatures, PWM
-values, and observed RPM.
+- [luci-app-xtm330](https://github.com/reptilebrain/luci-app-xtm330) displays live readings and provides optional controls in LuCI.
+- [xtm330-lcd](https://github.com/reptilebrain/xtm330-lcd) drives the physical display, keypad and Arm/Disarm indicator.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)

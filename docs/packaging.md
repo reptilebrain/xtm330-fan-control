@@ -1,0 +1,119 @@
+# OpenWrt packaging for xtm330-fan-control
+
+Target the WatchGuard XTM 330 (NC5AE7) on OpenWrt 25.12.5.
+This is a standalone APK build for a running router. A firmware image
+build and an attended firmware upgrade are separate workflows.
+
+## Verification status
+
+On 13 December 2026, one NC5AE7 running OpenWrt 25.12.5 (APK 3.0.5)
+was migrated from manual copies of all three projects. The operator backed
+up the configuration, program files, boot links and saved settings, verified
+the archives off-device and simulated the combined transaction first.
+The migration used locally verified, unsigned APKs with dependencies
+already present. The three packages owned all 20 former manual program
+files. All 26 installed package files matched their hashes.
+
+Both active tables, PWM1 mappings and the saved curve matched the backup.
+Fan 1 briefly reached 11,250 RPM. PWM returned to 84 and the fan settled
+around 1,812 RPM with no alarm. The package revision is separate from the
+0.5.1 live-update behavior documented in the controller guide.
+
+All three services were enabled. The router was not rebooted. Removal
+was simulated on the router. A clean installation, in-place APK upgrade,
+actual removal, reinstall, signed feed and firmware upgrade have not been
+verified on hardware. The installation and removal examples below are for supervised testing only. Use the [manual installation guide](installation.md) for a fresh setup.
+
+Read the [cooling safety checks](installation.md#safety-warning) before any installation or removal.
+
+## Build and verify
+
+Use a clean checkout on x86-64 Linux with Git, curl, GNU coreutils,
+findutils, Python 3, tar and zstd. Run from the repository root on a revision containing `packaging/build.sh`.
+
+```sh
+./packaging/build.sh
+cd dist
+sha256sum -c xtm330-fan-control-0.1.0-r1.apk.sha256
+```
+
+The script verifies the pinned OpenWrt SDK archive before extraction,
+then uses its apk-tools and fakeroot. It checks ownership, exercises
+installation and removal with dependency stubs and scripts disabled in
+an isolated APK database, and tests the embedded hooks with mock services.
+The GitHub Actions test job uploads the APK and checksum. The checksum
+detects corruption. Verify the source and build independently before
+trusting an unsigned package. Never install artifacts from unreviewed PRs.
+
+For an experimental signed build, set `APK_SIGN_KEY` to an absolute path to a private APK
+signing key outside the checkout. Install the matching trusted public key
+on the router separately. CI builds are unsigned.
+
+## Clean-device trial (unverified)
+
+Required packages include `busybox kmod-hwmon-w83793`.
+Check that BusyBox provides flock and that the W83793 driver is loaded.
+Monitor cooling on hardware. Starting the controller can raise fan speed
+temporarily. Installation applies the saved curve or the built-in defaults.
+
+Never install an APK over a manual installation. Review the [migration precautions](#existing-manual-installations) first.
+
+If the package manager reports a non-repository package, keep a copy
+off-device and use `--force-non-repository` only for the verified local APK.
+
+Transfer the APK and checksum to /tmp on the router over SSH. Check
+the device model, then run these commands on the router for a locally
+built, verified unsigned package. Omit `--allow-untrusted` for trusted
+signed builds.
+
+```sh
+cd /tmp
+test "$(cat /tmp/sysinfo/model)" = 'WatchGuard XTM 330 (NC5AE7)' &&
+    sha256sum -c xtm330-fan-control-0.1.0-r1.apk.sha256 &&
+    apk add --allow-untrusted ./xtm330-fan-control-0.1.0-r1.apk
+/etc/init.d/xtm330_fan status
+```
+
+The install hook enables and starts the service. To test a higher
+package revision, use the same `apk add` command with the new filename.
+The upgrade hook is designed to preserve the boot enable flag and restart enabled services.
+For the fan controller this reapplies the curve, with no resident daemon.
+
+## Existing manual installations
+
+Back up existing files and service settings off the device first.
+Check for unmanaged files at the package destinations. Do not force
+overwrites. During the hardware trial the W83793 continued controlling the fan while
+the old script was moved aside. Stopping and disabling the manual
+service first is a different procedure. Stop requests high manual PWM
+252. Plan a supervised maintenance window and ensure cooling throughout. Keep /etc/xtm330-fan.curve in place. Move the old init script.
+Check /etc/sysupgrade.conf for stale entries for the old script.
+Monitor RPM and temperatures throughout the transition.
+
+If installation fails, restore the backed-up files and previous service
+state before rebooting.
+
+## Removal trial (unverified on hardware)
+
+Check the planned transaction with `apk del --simulate xtm330-fan-control` first.
+Back up user data and stop if the transaction includes unrelated packages.
+The stop command requests manual PWM1 at 252 before removal. Verify
+RPM and temperature and arrange replacement cooling control before
+rebooting. The hardware state is not guaranteed across a reboot.
+
+```sh
+apk del xtm330-fan-control
+```
+
+The saved curve is outside the package file list and should remain available for reinstall.
+
+For **complete removal**, only after successful removal and a backup,
+explicitly delete the saved curve with `rm -f /etc/xtm330-fan.curve`.
+The package adds a sysupgrade keep rule for that file while installed.
+
+## Firmware upgrades
+
+Save the APK and user data off-device before a firmware upgrade.
+Custom APKs are not available from the official OpenWrt feeds.
+
+[Back to the documentation index](../README.md#documentation)
