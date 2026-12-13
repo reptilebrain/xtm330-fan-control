@@ -12,6 +12,9 @@ See [HARDWARE.md](HARDWARE.md) for the verified board inventory, fan
 calibration data, thermal test results, evidence levels, and remaining hardware
 unknowns.
 
+See the [FAN2 test report](FAN2-2026-12-13.md) for the PWM2 and PWM3 trials.
+The control channel for the spare header remains unverified.
+
 ## Tested environment
 
 - WatchGuard XTM 330
