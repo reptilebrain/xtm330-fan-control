@@ -23,7 +23,7 @@ root="$tmp/root"
 mkdir -p "$root/lib/apk/packages"
 name=xtm330-fan-control
 service=xtm330_fan
-version=0.1.0-r1
+version=0.5.1-r1
 arch=noarch
 description="WatchGuard XTM 330 W83793 SmartFanII controller"
 deps="busybox kmod-hwmon-w83793"

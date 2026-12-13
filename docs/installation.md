@@ -1,8 +1,8 @@
 # Install and monitor Fan 1 control
 
-**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk) · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
+**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [OpenWrt APK (0.5.1-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.1-r1/xtm330-fan-control-0.5.1-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.1-r1)
 
-Unsigned package for supervised testing on OpenWrt 25.12.5. Do not install over manual files. [Review cooling safety first](installation.md#safety-warning). [Check the APK and migration requirements](packaging.md#download-and-verify).
+Unsigned package for supervised testing on OpenWrt 25.12.5. Fresh APK installation and upgrades remain unverified on hardware. Do not install over manual files. [Review cooling safety first](installation.md#safety-warning). [Verify the APK](packaging.md#download-and-verify) and read the [migration precautions](packaging.md#existing-manual-installations) before the [installation trial](packaging.md#clean-device-trial-unverified). The manual steps below are an alternative.
 
 ## Safety warning
 
