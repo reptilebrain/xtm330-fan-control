@@ -147,7 +147,13 @@ Monitor RPM and temperatures throughout the transition.
 If installation fails, restore the backed-up files and previous service
 state before rebooting.
 
-## Removal trial (unverified on hardware)
+## Removal and reinstallation
+
+[Hardware test on 2026-12-13](test-report.md#removal-and-reinstallation-on-2026-12-13).
+The other two packages stayed installed. The operator verified the
+same signed APK with the default trust store, simulated both transactions
+and reinstalled offline without rebooting. Keep the verified APK and
+a backup off-device before removal.
 
 Check the planned transaction with `apk del --simulate xtm330-fan-control` first.
 Back up user data and stop if the transaction includes unrelated packages.
@@ -159,7 +165,7 @@ rebooting. The hardware state is not guaranteed across a reboot.
 apk del xtm330-fan-control
 ```
 
-The saved curve is outside the package file list and should remain available for reinstall.
+The saved curve is outside the package file list and survived the supervised removal and reinstall.
 
 For **complete removal**, only after successful removal and a backup,
 explicitly delete the saved curve with `rm -f /etc/xtm330-fan.curve`.

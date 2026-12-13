@@ -87,8 +87,8 @@ clear. Both sensors remained mapped to PWM1 in every sample. The two
 active seven-point tables and saved curve matched the backup. Sampling
 cannot exclude shorter transients. No load or stall tests were performed.
 
-There was no reboot during this upgrade. Clean installation, removal
-and reinstallation of the signed package remain unverified on hardware.
+The upgrade itself did not include a reboot or removal. Clean installation
+remains unverified on hardware.
 
 ## Signed package reboot on 2026-12-13
 
@@ -108,5 +108,39 @@ at 84, fan speed ranged from 2,903 to 2,928 RPM and the alarm stayed
 clear. Both active curves and PWM1 mappings matched the pre-reboot
 values. At 76.73 seconds the fan ran at 2,941 RPM. These observations
 cannot establish the exact transition time or exclude earlier transients.
+
+## Removal and reinstallation on 2026-12-13
+
+On one WatchGuard XTM 330 (NC5AE7) running OpenWrt 25.12.5, the operator
+backed up the system, simulated each transaction and removed only
+`xtm330-fan-control` 0.5.2-r2. The other two packages in the signed set
+(LuCI 0.8.0-r3, LCD 0.8.0-r2, fan control 0.5.2-r2) stayed installed.
+The same signed APK passed default trust verification and was reinstalled
+offline without force options or a trust bypass. APK warned about missing
+cached indexes. The boot ID did not change.
+
+The installed service and all four APK hooks matched the release tag.
+The package files and startup link disappeared. The saved curve remained
+intact. The stop hook disconnected both sensor mappings and set manual
+PWM1 to 252. Both sensors read 43 °C and fan speed peaked at 11,250 RPM.
+LuCI reported fan control unavailable while LCD and settings remained
+available. The LCD daemon kept its PID and panel RPC showed page 3 then 0.
+
+After reinstallation LuCI detected the controller again. SmartFanII
+restored both active curves, both PWM1 mappings and PWM 84. Speed
+remained high briefly before returning to 2,934 RPM at follow-up.
+**Cooling after a reboot without this package was not tested.** Arrange
+replacement cooling control before any such reboot.
+
+While the package was absent, the LuCI history process kept its PID
+and the latest sample advanced by 10 seconds between reads. The dashboard
+and fan JavaScript files served over HTTP matched disk.
+
+All seven port link states and speeds matched. No fan alarm appeared in
+32 samples about one second apart. Shorter transients cannot be excluded.
+After reinstallation the package inventory, APK world file, startup link
+targets and hashes of 17 configuration files, 26 package files and both
+APK public keys matched the backup. This test did not cover standalone
+operation, an authenticated browser session or physical panel checks.
 
 [Back to the documentation index](../README.md#documentation)
