@@ -8,6 +8,12 @@ build and an attended firmware upgrade are separate workflows.
 
 ## Verification status
 
+The [signed upgrade from 0.5.2-r1 to 0.5.2-r2](test-report.md#signed-apk-upgrade-on-2026-12-13)
+passed on one NC5AE7 with the verified HardHQ public key installed
+in the default APK trust store. The temporary key directory procedure
+below was tested in the SDK. It was not the method used on the router.
+The signed packages were upgraded together, without a reboot.
+
 The download examples use the signed 0.5.2-r2 package. A local unsigned 0.5.2-r1 candidate was tested in a direct
 upgrade from 0.1.0-r1 and a reboot on one device. See the
 [separate measurements](test-report.md#startup-and-upgrade-on-2026-12-13).
@@ -29,7 +35,7 @@ around 1,812 RPM with no alarm. The migration used [0.1.0-r1](https://github.com
 
 All three services were enabled. The router was not rebooted during migration. Removal
 was simulated on the router. A clean installation, in-place APK upgrade,
-actual removal, reinstall, signed feed and firmware upgrade have not been
+actual removal, reinstall, signed feed and firmware upgrade were not
 verified during that trial. The installation and removal examples below are for supervised testing only. As an alternative, use the [manual installation guide](installation.md) for a fresh setup.
 
 Read the [cooling safety checks](installation.md#safety-warning) before any installation or removal.
@@ -39,8 +45,7 @@ Read the [cooling safety checks](installation.md#safety-warning) before any inst
 **[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [Signed APK (0.5.2-r2)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk.sha256) · [Public key](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/hardhq-xtm330-2026.pem) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.2-r2)
 
 Save the APK, its SHA-256 file and the public PEM from **the same release**.
-This signed revision has been tested with the SDK only. Older unsigned
-releases and unsigned CI artifacts cannot pass these signature checks.
+Older unsigned releases and unsigned CI artifacts cannot pass these signature checks.
 
 Confirm the SHA-256 of the exact PEM file over a separate trusted channel
 before using it. A fingerprint served alongside the download alone cannot
@@ -59,7 +64,7 @@ test "$(sha256sum xtm330-fan-control-0.5.2-r2.apk)" = "$(cat xtm330-fan-control-
 apk --keys-dir "$keys" verify ./xtm330-fan-control-0.5.2-r2.apk
 ```
 
-The [hardware test](#verification-status) covered migration on one device with LuCI 0.8.0-r2, LCD 0.8.0-r1 and fan 0.1.0-r1. For an existing manual installation, [review the migration precautions](#existing-manual-installations) before making changes. For a supervised package trial, follow the [clean-device procedure](#clean-device-trial-unverified). The manual guide above remains an alternative for a fresh setup. Keep the APK and checksum off the router for recovery.
+The [original hardware test](#original-migration) covered migration on one device with LuCI 0.8.0-r2, LCD 0.8.0-r1 and fan 0.1.0-r1. For an existing manual installation, [review the migration precautions](#existing-manual-installations) before making changes. For a supervised package trial, follow the [clean-device procedure](#clean-device-trial-unverified). The manual guide above remains an alternative for a fresh setup. Keep the APK and checksum off the router for recovery.
 
 ## Build and verify
 
