@@ -1,5 +1,7 @@
 # WatchGuard XTM 330 fan control for OpenWrt
 
+[Build, install and remove the OpenWrt APK](packaging/README.md)
+
 This repository contains one small OpenWrt init script that configures quieter,
 temperature-controlled fan operation on a WatchGuard XTM 330. It programs the
 on-board Winbond W83793 hardware-monitoring chip, so fan control continues in
