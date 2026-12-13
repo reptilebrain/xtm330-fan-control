@@ -60,14 +60,46 @@ calibrating the specific fan and verifying that it cannot stall.
 
 At startup, the script waits up to 30 seconds for the W83793 sysfs interface.
 It verifies every required file, temporarily disconnects temp5 and temp6 from
-PWM1, sets PWM1 to the known-good value 84, and installs both curves. It then
+PWM1, sets PWM1 to 252 during programming, and installs both curves. It then
 switches each disconnected sensor through Thermal Cruise mode (`3`) and back to
 SmartFanII so the W83793 re-evaluates the curve before reconnecting both
-sensors. Running it again writes the same configuration and is safe. It does
+sensors. Running it again reloads the saved or default curve. It does
 not alter unrelated W83793 settings. If full configuration validation or a
 configuration write fails, the script makes a best-effort attempt to disconnect
 both sensors from PWM1 and set the fan to the safe manual value 252. That
 fallback does not depend on the SmartFan curve attributes being available.
+
+## LuCI 0.5 integration
+
+The script requires flock. On the tested OpenWrt 25.12.5 unit it is
+available at /usr/bin/flock. Start, stop and apply operations use the same
+nonblocking lock. Keep the script enabled for persistence across reboots.
+
+The optional /etc/xtm330-fan.curve file stores seven comma-separated
+temperature:PWM pairs, for example `30:84,40:84,46:84,50:84,54:88,57:96,60:252`.
+Without this file the built-in reference curve is used. Invalid saved data
+triggers an attempt to select manual PWM 252. Keep a backup before upgrading
+firmware. Manual file copies may need to be restored after sysupgrade.
+
+The editor calls `check_curve NEXT EXPECTED` before confirmation. This is
+read-only. Both strings must contain seven points with strictly rising
+integer temperatures between 30 and 60 °C and nondecreasing PWM multiples
+of four between 84 and 252. Point 5 requires PWM ≥88 by 54 °C and point 6
+requires PWM ≥96 by 57 °C. Point 7 must be 60:252.
+
+The `apply_curve NEXT EXPECTED` command repeats validation under lock.
+Both channels must match EXPECTED in SmartFanII mode on PWM1. The model
+and chip must match, both sensors must be in [0,60) °C, the tachometer
+must report positive RPM and the alarm must be clear. After programming
+the new tables the script checks both channels and current readings before
+atomically replacing the saved file. On failure it tries the previous
+tables and then manual PWM 252 if recovery fails. This cannot guarantee
+recovery from loss of power or hardware failure.
+
+Use `sh tests/curve.sh` from the repository root to exercise the script
+with temporary files. Tests cover validation, stale state, alarms, restart,
+failed persistence and fallback. The v0.5 installation was checked against
+live readback only. Programming custom curves was tested in simulation.
 
 ## Install
 
