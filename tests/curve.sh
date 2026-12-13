@@ -24,6 +24,7 @@ if start || stop; then exit 1; fi
 [ "$(cat "$d/pwm1")" = 84 ]
 echo "WatchGuard XTM 330 (NC5AE7)" > "$d/model"
 start
+[ "$(cat "$d/pwm1")" = 84 ]
 stop
 [ "$(cat "$d/pwm1")" = 252 ]
 start
@@ -45,6 +46,47 @@ write_value() {
 		touch "$d/both_off"
 	fi
 }
+# Inspect the actual programming sequence, including transient PWM writes.
+(
+	check_start() {
+		echo "$1" > "$d/temp5_input"
+		echo "$2" > "$d/temp6_input"
+		: > "$d/writes"
+		start
+		[ "$(grep '^pwm1 ' "$d/writes")" = "pwm1 $3" ]
+		[ "$(cat "$d/pwm1")" = "$3" ]
+		matches_curve "$4"
+	}
+	check_start 25000 26000 84 "$DEFAULT_CURVE"
+	check_start 44000 45000 84 "$DEFAULT_CURVE"
+	check_start 50000 50000 84 "$DEFAULT_CURVE"
+	check_start 50001 45000 88 "$DEFAULT_CURVE"
+	check_start 45000 55000 96 "$DEFAULT_CURVE"
+	check_start 57000 40000 96 "$DEFAULT_CURVE"
+	check_start 57001 40000 252 "$DEFAULT_CURVE"
+	check_start 30000 60000 252 "$DEFAULT_CURVE"
+	check_start 70000 44000 252 "$DEFAULT_CURVE"
+	echo "$new" > "$CURVE_FILE"
+	check_start 47000 45000 88 "$new"
+	check_start 45000 54000 92 "$new"
+	[ "$(cat "$CURVE_FILE")" = "$new" ]
+	rm "$CURVE_FILE"
+	for fault in fan1_alarm:1 fan1_input:0 fan1_input:bad temp5_input:-128000 temp6_input:bad temp6_input:; do
+		path="$d/${fault%:*}"
+		old=$(cat "$path")
+		echo "${fault#*:}" > "$path"
+		echo 84 > "$d/pwm1"
+		if start; then exit 1; fi
+		[ "$(cat "$d/pwm1")" = 252 ]
+		[ "$(cat "$d/temp5_auto_channels_pwm")$(cat "$d/temp6_auto_channels_pwm")" = 00 ]
+		echo "$old" > "$path"
+	done
+	rm "$d/temp6_input"
+	if start; then exit 1; fi
+	[ "$(cat "$d/pwm1")" = 252 ]
+	check_start 45000 44000 84 "$DEFAULT_CURVE"
+	rm "$d/both_off"
+)
 for hot in 5 6; do
 	echo 44000 > "$d/temp5_input"
 	echo 44000 > "$d/temp6_input"

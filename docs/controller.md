@@ -27,16 +27,29 @@ The response is strongly non-linear on the tested fan: PWM 88 produced roughly
 and PWM 96 about 9,060 RPM. Do not reduce the minimum below 84 without
 calibrating the specific fan and verifying that it cannot stall.
 
-At startup, the script waits up to 30 seconds for the W83793 sysfs interface.
-It verifies every required file, temporarily disconnects temp5 and temp6 from
-PWM1, sets PWM1 to 252 during programming, and installs both curves. It then
-switches each disconnected sensor through Thermal Cruise mode (`3`) and back to
-SmartFanII so the W83793 re-evaluates the curve before reconnecting both
-sensors. Running it again reloads the saved or default curve. It does
-not alter unrelated W83793 settings. If full configuration validation or a
-configuration write fails, the script makes a best-effort attempt to disconnect
-both sensors from PWM1 and set the fan to the safe manual value 252. That
-fallback does not depend on the SmartFan curve attributes being available.
+## Curve-aware startup in 0.5.2
+
+The script waits up to 30 seconds for the W83793 sysfs interface. On each
+start it validates the saved curve (or the default if absent) and checks
+for a spinning fan, a clear alarm and two readable nonnegative temperatures.
+It takes the hotter reading in millidegrees and uses the first curve point
+at or above it. With the default curve, 45 °C selects 84, 50.001 °C selects
+88 and anything above 57 °C selects 252. This conservative rounding only
+sets the starting PWM. The W83793 controls subsequent changes.
+
+After checking the required files the script disconnects both sensors from
+PWM1, writes the starting PWM and installs both tables. It switches each
+sensor through Thermal Cruise (3) and back to SmartFanII (2) to force
+re-evaluation, reconnects both sensors and checks the tables and mappings.
+The chip's ramp timing is unchanged. The fan can still run at full speed
+before the init script starts. Earlier packages always requested 252
+during programming, even when both sensors were cool.
+
+For invalid sensor readings, an active alarm, zero RPM, an invalid saved
+curve or configuration failure, startup attempts to disconnect both channels
+and set manual PWM 252. This fallback does not require the curve attributes.
+Investigate the cause before retrying. Stop and rollback still request 252.
+See the [startup measurements](test-report.md#startup-and-upgrade-on-2026-12-13).
 
 ## Live updates in 0.5.1
 

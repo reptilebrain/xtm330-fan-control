@@ -8,6 +8,14 @@ build and an attended firmware upgrade are separate workflows.
 
 ## Verification status
 
+The download examples below refer to the published 0.5.1-r1 build.
+The source builds 0.5.2-r1. A local candidate was tested in a direct
+upgrade from 0.1.0-r1 and a reboot on one device. See the
+[separate measurements](test-report.md#startup-and-upgrade-on-2026-12-13).
+An upgrade from 0.5.1-r1 has not been tested on hardware.
+
+### Original migration
+
 On 13 December 2026, one NC5AE7 running OpenWrt 25.12.5 (APK 3.0.5)
 was migrated from manual copies of all three projects. The operator backed
 up the configuration, program files, boot links and saved settings, verified
@@ -20,10 +28,10 @@ Both active tables, PWM1 mappings and the saved curve matched the backup.
 Fan 1 briefly reached 11,250 RPM. PWM returned to 84 and the fan settled
 around 1,812 RPM with no alarm. The migration used [0.1.0-r1](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1). It already included the [0.5.1 live-update behavior](controller.md#live-updates-in-051). Package 0.5.1-r1 aligns the version with that behavior. The controller files and hooks are unchanged. The package upgrade was tested only in an isolated SDK database.
 
-All three services were enabled. The router was not rebooted. Removal
+All three services were enabled. The router was not rebooted during migration. Removal
 was simulated on the router. A clean installation, in-place APK upgrade,
 actual removal, reinstall, signed feed and firmware upgrade have not been
-verified on hardware. The installation and removal examples below are for supervised testing only. As an alternative, use the [manual installation guide](installation.md) for a fresh setup.
+verified during that trial. The installation and removal examples below are for supervised testing only. As an alternative, use the [manual installation guide](installation.md) for a fresh setup.
 
 Read the [cooling safety checks](installation.md#safety-warning) before any installation or removal.
 
@@ -49,7 +57,7 @@ findutils, Python 3, tar and zstd. Run from the repository root on a revision co
 ```sh
 ./packaging/build.sh
 cd dist
-sha256sum -c xtm330-fan-control-0.5.1-r1.apk.sha256
+sha256sum -c xtm330-fan-control-0.5.2-r1.apk.sha256
 ```
 
 The script verifies the pinned OpenWrt SDK archive before extraction,

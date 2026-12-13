@@ -37,8 +37,8 @@ limits or guaranteed results.
 
 Confirm `flock` is available and the board model is `WatchGuard XTM 330 (NC5AE7)`.
 Read the [hardware calibration data](HARDWARE.md#fan-calibration) and
-[controller startup sequence](controller.md#how-it-works) before starting.
-Initial programming requests PWM 252. The fan can take several minutes to slow down.
+[controller startup sequence](controller.md#curve-aware-startup-in-052) before starting.
+Through 0.5.1-r1, initial programming requests PWM 252 and the fan can take several minutes to slow down. Starting with 0.5.2-r1, the initial PWM depends on the curve and sensor readings. Check the tachometer and alarm before starting. A fault can leave the controller at manual PWM 252.
 
 ## Install
 

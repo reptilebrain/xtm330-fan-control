@@ -195,6 +195,29 @@ configure_sensor() {
 	write_value 2 "$DEVICE/temp${sensor}_pwm_enable"
 }
 
+# Only seed a spinning, alarm-free fan. Round up to the next curve point
+# using the hotter input in millidegrees, including fractional readings.
+startup_pwm() {
+	local rpm sensor t hottest=0 pair IFS=,
+	[ "$(cat "$DEVICE/fan1_alarm")" = 0 ] || return 1
+	rpm=$(cat "$DEVICE/fan1_input") || return 1
+	case "$rpm" in ''|*[!0-9]*) return 1;; esac
+	[ "$rpm" -gt 0 ] || return 1
+	for sensor in 5 6; do
+		t=$(cat "$DEVICE/temp${sensor}_input") || return 1
+		case "$t" in ''|*[!0-9]*) return 1;; esac
+		[ "$t" -ge 0 ] || return 1
+		if [ "$t" -gt "$hottest" ]; then hottest=$t; fi
+	done
+	for pair in $CURVE; do
+		if [ "$hottest" -le "${pair%:*}000" ]; then
+			echo "${pair#*:}"
+			return 0
+		fi
+	done
+	echo 252
+}
+
 start() (
 	[ "$(cat /tmp/sysinfo/model)" = "WatchGuard XTM 330 (NC5AE7)" ] || return 1
 	exec 9>/var/run/xtm330_fan.lock
@@ -211,13 +234,21 @@ start() (
 	}
 
 	if [ -f "$CURVE_FILE" ]; then
-		CURVE=$(cat "$CURVE_FILE")
-		valid_curve "$CURVE" || { safe_manual; exit 1; }
+		CURVE=$(cat "$CURVE_FILE") || { safe_manual; exit 1; }
 	fi
-	program_curve && matches_curve "$CURVE" || { safe_manual; exit 1; }
+	valid_curve "$CURVE" || { safe_manual; exit 1; }
+	initial=$(startup_pwm) || {
+		safe_manual
+		fail "cannot determine startup PWM from fan and sensor readings"
+		exit 1
+	}
+	log_message "startup PWM1 target $initial"
+	program_curve "$initial" && matches_curve "$CURVE" || { safe_manual; exit 1; }
 )
 
 program_curve() {
+	# Rollback calls without an argument retain the high recovery PWM.
+	local initial=${1:-252}
 	check_configuration_files || {
 		safe_manual
 		return 1
@@ -231,7 +262,7 @@ program_curve() {
 		safe_manual
 		return 1
 	}
-	write_value 252 "$DEVICE/pwm1" || {
+	write_value "$initial" "$DEVICE/pwm1" || {
 		safe_manual
 		return 1
 	}
