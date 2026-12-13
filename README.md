@@ -31,11 +31,15 @@ The spare FAN2 header remains unverified.
 
 ## Quick installation
 
+**[Download OpenWrt APK (0.1.0-r1)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk)** · [SHA256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.1.0-r1/xtm330-fan-control-0.1.0-r1.apk.sha256) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.1.0-r1)
+
+Unsigned package for supervised testing on OpenWrt 25.12.5. Do not install over manual files. [Review cooling safety first](docs/installation.md#safety-warning). [Verify the download and review migration steps](docs/packaging.md#download-and-verify).
+
+### Manual installation
+
 1. Read the [safety checks](docs/installation.md#safety-warning) and confirm the sensor paths and recovery plan.
 2. Follow the [manual installation steps](docs/installation.md#install) to copy `xtm330_fan` to `/etc/init.d/`, enable it and start it under supervision.
 3. Run `/etc/init.d/xtm330_fan status` on the router and [monitor cooling](docs/installation.md#monitor) as the fan settles.
-
-[OpenWrt APK build and migration notes](docs/packaging.md) cover the separate packaging work and its test limits.
 
 ## Documentation
 
