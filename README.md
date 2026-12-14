@@ -34,6 +34,8 @@ The spare FAN2 header remains unverified.
 
 **[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [Signed APK (0.5.2-r2)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk.sha256) · [Public key](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/hardhq-xtm330-2026.pem) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.2-r2)
 
+**Firmware warning.** On this XTM 330, OpenWrt 25.12.6 lost all seven Ethernet ports. [Boot tests and recovery to 25.12.5](docs/test-report.md#boot-and-recovery-on-2026-12-14).
+
 Verify the HardHQ public key and signature first. [Hardware checks](docs/test-report.md#published-apks-on-2026-12-13) covered 0.5.2-r2 running alone and a reboot with all three published packages installed. Clean installation remains untested. Do not install over manual files. [Review cooling safety first](docs/installation.md#safety-warning). [Verify the download and review migration steps](docs/packaging.md#download-and-verify).
 
 ### Manual alternative
