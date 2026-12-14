@@ -129,7 +129,7 @@ available. The LCD daemon kept its PID and panel RPC showed page 3 then 0.
 After reinstallation LuCI detected the controller again. SmartFanII
 restored both active curves, both PWM1 mappings and PWM 84. Speed
 remained high briefly before returning to 2,934 RPM at follow-up.
-**Cooling after a reboot without this package was not tested.** Arrange
+**The 13 December removal trial did not cover rebooting without this package.** Arrange
 replacement cooling control before any such reboot.
 
 While the package was absent, the LuCI history process kept its PID
@@ -181,5 +181,28 @@ mappings matched. Earlier transients were outside the observation window.
 
 These checks did not cover a clean image, boot with only one component,
 an authenticated browser session or physical panel interaction.
+
+## Boot and recovery on 2026-12-14
+
+On one WatchGuard XTM 330 (NC5AE7) with OpenWrt 25.12.5 and xtm330-fan-control 0.5.2-r2,
+SmartFanII started with only the fan package installed. Both sensor mappings were active at PWM1 84. With fan autostart disabled, both mappings were off and a temporary script maintained manual PWM1 252.
+
+The individual fan upgrade awaits the next signed release.
+
+Five supervised boots covered each package alone, history and LCD
+disabled together, and fan autostart disabled separately. The 17 settings
+files and two public keys matched after each boot. **A temporary cooling
+script selected manual PWM1 252 when fan control was absent or disabled.**
+Do not rely on an earlier hardware setting surviving a reboot.
+
+The official 25.12.6 image lost all seven Ethernet ports during PHY setup.
+After serial failsafe recovery to 25.12.5 and signed offline reinstall,
+the 17 settings files, both keys and all 26 XTM package files matched
+the original hashes. Both automatic tables matched the saved curve and fan 1 settled near 1,790 RPM without an alarm.
+
+[Serial recovery and firmware limits](https://github.com/reptilebrain/luci-app-xtm330/blob/dd27fc3e4ca4794a76e75d7a8047af118bdfd15e/docs/serial-recovery.md) covers the separate archive permissions issue,
+the 46 other package version changes and the driver fix awaiting testing.
+Clean installation, interactive browser and keypad checks after recovery,
+and recovery from a failed APK hook on hardware remain unverified.
 
 [Back to the documentation index](../README.md#documentation)
