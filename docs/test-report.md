@@ -205,4 +205,34 @@ the 46 other package version changes and the driver fix awaiting testing.
 Clean installation, interactive browser and keypad checks after recovery,
 and recovery from a failed APK hook on hardware remain unverified.
 
+## OpenWrt package updates on 2026-12-14
+
+One WatchGuard XTM 330 (NC5AE7) stayed on OpenWrt 25.12.5
+(`r33051-f5dae5ece4`). Comparing the recovered system before the first
+update with the final reboot showed 54 version changes across the same
+174 installed packages. The earlier count of 46 compares the inventories
+immediately before and after firmware recovery. All three XTM packages
+kept their versions throughout the updates.
+
+After a verified backup and a simulation, the final transaction upgraded
+only `netifd` (2026.02.26~cbb83a18-r1 to r2) and `odhcp6c`
+(2026.06.20~07d324ee-r1 to 2026.06.27~10a52220-r3). After a serial-monitored
+reboot, the binaries and both DHCP scripts matched the staged files.
+SHA-256 checks matched the pre-transaction baseline for 20 settings,
+key and APK state files and 23 files from the XTM package lists.
+The earlier recovery check covered 26 XTM files.
+
+With `xtm330-fan-control` 0.5.2-r2, the startup log confirmed SmartFan II
+for temp5 and temp6 on PWM1. The saved curve was unchanged. Before the
+final update, both sensors read 43 °C at 2,928 RPM. After reboot, both
+read 42 °C at 2,909 RPM and later 2,818 RPM. PWM1 stayed at 84 in those
+samples and the alarm was clear. This was an automatic startup check.
+No manual PWM sweep or FAN2 test was performed.
+
+All seven Ethernet ports retained their link states. IPv4 WAN and LAN
+addresses were unchanged and DNS resolution worked. WAN6 remained
+pending without a global IPv6 address, as before the update. After
+refreshing the configured feeds, `apk list --upgradable` returned no
+entries at the time of the check. OpenWrt 25.12.6 was not retested.
+
 [Back to the documentation index](../README.md#documentation)
