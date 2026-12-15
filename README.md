@@ -32,9 +32,27 @@ The spare FAN2 header remains unverified.
 
 ## Quick installation
 
-**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [Signed APK (0.5.2-r2)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk.sha256) · [Public key](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/hardhq-xtm330-2026.pem) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.2-r2)
+**Recommended for OpenWrt 25.12.5** · [HardHQ APK repository](https://apk.hardhq.com/)
 
 **Firmware warning.** On this XTM 330, OpenWrt 25.12.6 lost all seven Ethernet ports. [Boot tests and recovery to 25.12.5](docs/test-report.md#boot-and-recovery-on-2026-12-14).
+
+Back up the router first. [Verify the key and add the repository once](docs/packaging.md#install-from-hardhq).
+If you installed files manually, [review migration steps](docs/packaging.md#existing-manual-installations) before proceeding. [Check cooling safety](docs/installation.md#safety-warning) and stay with the router during installation.
+After setup, review the simulation.
+
+```sh
+apk add --simulate xtm330-fan-control
+```
+
+If the proposed changes are expected, install the package.
+
+```sh
+apk add xtm330-fan-control
+```
+
+**Alternative download from GitHub Releases**
+
+**[Latest release](https://github.com/reptilebrain/xtm330-fan-control/releases/latest)** · [Signed APK (0.5.2-r2)](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk) · [SHA-256](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/xtm330-fan-control-0.5.2-r2.apk.sha256) · [Public key](https://github.com/reptilebrain/xtm330-fan-control/releases/download/v0.5.2-r2/hardhq-xtm330-2026.pem) · [Release notes](https://github.com/reptilebrain/xtm330-fan-control/releases/tag/v0.5.2-r2)
 
 Verify the HardHQ public key and signature first. [Hardware checks](docs/test-report.md#published-apks-on-2026-12-13) covered 0.5.2-r2 running alone and a reboot with all three published packages installed. Clean installation remains untested. Do not install over manual files. [Review cooling safety first](docs/installation.md#safety-warning). [Verify the download and review migration steps](docs/packaging.md#download-and-verify).
 
@@ -49,7 +67,7 @@ Verify the HardHQ public key and signature first. [Hardware checks](docs/test-re
 | Guide | What it covers |
 | --- | --- |
 | [OpenWrt packages](docs/packaging.md) | Verify, install, migrate or remove an APK |
-| [Compatibility and distribution](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md) | Tested versions, lifecycle checks and proposed signed feed |
+| [Compatibility and distribution](https://github.com/reptilebrain/luci-app-xtm330/blob/main/docs/distribution.md) | Tested versions, lifecycle checks and signed HardHQ repository |
 | [Installation and recovery](docs/installation.md) | Check hardware, install, monitor and restore manual control |
 | [Controller guide](docs/controller.md) | Understand the curve, validation, live updates and LuCI integration |
 | [Hardware and calibration](docs/HARDWARE.md) | Board inventory, evidence, stall points, load tests and sources |
